@@ -43,8 +43,11 @@ final class HotkeyManager {
         switch hk.key.lowercased() {
         case "space": keyCode = UInt32(kVK_Space)
         default:
-            if hk.key.count == 1, let scalar = hk.key.uppercased().utf16.first {
-                keyCode = UInt32(HotkeyManager.keyCodeForLetter(Character(UnicodeScalar(scalar)!)) ?? kVK_ANSI_A)
+            // Keys without a mapping are not registered, rather than silently
+            // falling back to A (which would bind e.g. ctrl+1 as ctrl+A).
+            if hk.key.count == 1, let scalar = hk.key.uppercased().utf16.first,
+               let code = HotkeyManager.keyCodeForLetter(Character(UnicodeScalar(scalar)!)) {
+                keyCode = UInt32(code)
             } else {
                 return nil
             }
@@ -52,7 +55,7 @@ final class HotkeyManager {
         return CarbonHotKey(keyCode: keyCode, modifiers: mods)
     }
 
-    // Basic letter mapping A-Z using US ANSI constants. For digits or other keys, extend as needed.
+    // Basic letter (A-Z) and digit (0-9) mapping using US ANSI constants. For other keys, extend as needed.
     static func keyCodeForLetter(_ c: Character) -> Int? {
         switch c.uppercased() {
         case "A": return kVK_ANSI_A
@@ -81,6 +84,16 @@ final class HotkeyManager {
         case "X": return kVK_ANSI_X
         case "Y": return kVK_ANSI_Y
         case "Z": return kVK_ANSI_Z
+        case "0": return kVK_ANSI_0
+        case "1": return kVK_ANSI_1
+        case "2": return kVK_ANSI_2
+        case "3": return kVK_ANSI_3
+        case "4": return kVK_ANSI_4
+        case "5": return kVK_ANSI_5
+        case "6": return kVK_ANSI_6
+        case "7": return kVK_ANSI_7
+        case "8": return kVK_ANSI_8
+        case "9": return kVK_ANSI_9
         default: return nil
         }
     }
