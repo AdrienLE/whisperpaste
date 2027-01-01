@@ -42,7 +42,7 @@ Quick Start
   - Launch `dist/WhisperPaste.app` (proper icons and usage descriptions for Mic/Speech).
 
 Hotkey
-- Set your hotkey in Settings (e.g., `ctrl+shift+space`).
+- Set your hotkey in Settings (e.g., `ctrl+shift+space`). Use a letter, Space, or a digit on the number row. Keypad digits are unsupported.
 - Press the hotkey to start/stop recording from anywhere. Popover stays open during processing.
 
 History
@@ -68,7 +68,7 @@ Known Limitations
 - No offline transcription; network required for OpenAI calls and model list refresh.
 
 Developer Scripts
-- `scripts/test.sh` — run unit tests for the core library.
+- `scripts/test.sh` — run core tests and, on macOS, app tests.
 - `scripts/run.sh` — build + run via SwiftPM with a dev tray icon.
 - `scripts/build_and_run.sh` — tests + run.
 - `scripts/build.sh` — release build (SPM).

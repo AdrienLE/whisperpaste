@@ -8,3 +8,8 @@ rm -rf .build
 
 echo "[tests] Running Swift Package tests..."
 swift test --parallel
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    echo "[tests] Running macOS app tests..."
+    swift test --package-path App
+fi

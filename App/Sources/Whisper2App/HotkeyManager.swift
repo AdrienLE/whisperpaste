@@ -34,27 +34,36 @@ final class HotkeyManager {
 
     struct CarbonHotKey { let keyCode: UInt32; let modifiers: UInt32 }
 
+    private static let numberRow = [
+        "0": kVK_ANSI_0, "1": kVK_ANSI_1, "2": kVK_ANSI_2, "3": kVK_ANSI_3, "4": kVK_ANSI_4,
+        "5": kVK_ANSI_5, "6": kVK_ANSI_6, "7": kVK_ANSI_7, "8": kVK_ANSI_8, "9": kVK_ANSI_9
+    ]
+
+    static func recordedKey(for event: NSEvent) -> String? {
+        // Shift changes the character (e.g. 7 to &), and keypad digits share
+        // characters with the number row. Only the physical row should match.
+        if let digit = numberRow.first(where: { $0.value == event.keyCode }) {
+            return digit.key
+        }
+        if event.keyCode == kVK_Space { return "space" }
+        guard let key = event.charactersIgnoringModifiers?.uppercased(),
+              keyCodeForLetter(key) != nil else { return nil }
+        return key
+    }
+
     static func mapToCarbon(_ hk: Hotkey) -> CarbonHotKey? {
         let mods: UInt32 = (hk.cmd ? UInt32(cmdKey) : 0) |
                            (hk.ctrl ? UInt32(controlKey) : 0) |
                            (hk.alt ? UInt32(optionKey) : 0) |
                            (hk.shift ? UInt32(shiftKey) : 0)
-        let keyCode: UInt32
-        switch hk.key.lowercased() {
-        case "space": keyCode = UInt32(kVK_Space)
-        default:
-            if hk.key.count == 1, let scalar = hk.key.uppercased().utf16.first {
-                keyCode = UInt32(HotkeyManager.keyCodeForLetter(Character(UnicodeScalar(scalar)!)) ?? kVK_ANSI_A)
-            } else {
-                return nil
-            }
-        }
-        return CarbonHotKey(keyCode: keyCode, modifiers: mods)
+        let code = hk.key.lowercased() == "space" ? kVK_Space
+            : numberRow[hk.key] ?? keyCodeForLetter(hk.key.uppercased())
+        guard let code else { return nil }
+        return CarbonHotKey(keyCode: UInt32(code), modifiers: mods)
     }
 
-    // Basic letter mapping A-Z using US ANSI constants. For digits or other keys, extend as needed.
-    static func keyCodeForLetter(_ c: Character) -> Int? {
-        switch c.uppercased() {
+    private static func keyCodeForLetter(_ key: String) -> Int? {
+        switch key {
         case "A": return kVK_ANSI_A
         case "B": return kVK_ANSI_B
         case "C": return kVK_ANSI_C
