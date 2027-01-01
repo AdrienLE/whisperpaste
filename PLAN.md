@@ -33,11 +33,12 @@ Phases
    - Popover live text, progress, and error handling [in place].
    - History list with copy raw/cleaned and audio playback; handle missing audio gracefully [implemented].
    - Global hotkey support (customizable) [implemented and verified in packaged app].
+   - Hotkey recording (PR #1) uses the physical number row even with Shift. Unsupported keys, including keypad digits, leave the previous shortcut intact. Unmapped saved keys no longer register as A.
    - Dock icon only while Settings is open [added].
    - Live preview auto-scroll and animated in-progress indicator during recording [added].
 
 6) Tests + QA
-   - Unit tests for storage, hotkey parsing, and path helpers [added].
+   - Unit tests for storage, hotkey parsing, and path helpers, plus macOS tests for shortcut recording and Carbon key codes [added].
    - Integration tests for transcription pipeline (mock network) [pending].
 
 Current Status (as of this update)

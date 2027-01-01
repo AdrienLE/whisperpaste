@@ -23,6 +23,13 @@ let package = Package(
                 .linkedFramework("Speech"),
                 .linkedFramework("Carbon")
             ]
+        ),
+        .testTarget(
+            name: "WhisperpasteAppTests",
+            dependencies: [
+                "WhisperpasteApp",
+                .product(name: "WhisperpasteCore", package: "whisperpaste")
+            ]
         )
     ]
 )

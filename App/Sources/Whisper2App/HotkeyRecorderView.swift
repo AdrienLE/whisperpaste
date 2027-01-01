@@ -1,4 +1,5 @@
 import AppKit
+import WhisperpasteCore
 
 final class HotkeyRecorderView: NSView {
     private let recordButton = NSButton(title: "Record", target: nil, action: nil)
@@ -43,38 +44,25 @@ final class HotkeyRecorderView: NSView {
         displayField.stringValue = hotkeyString.isEmpty ? "Not set" : hotkeyString
     }
 
-    @objc private func toggleRecording() {
+    @objc func toggleRecording() {
         isRecording.toggle()
+        updateDisplay()
         recordButton.title = isRecording ? "Listening…" : "Record"
         if isRecording { window?.makeFirstResponder(self) }
     }
 
     override func keyDown(with event: NSEvent) {
         guard isRecording else { super.keyDown(with: event); return }
-        // Capture a single key with modifiers
-        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        let parts = [
-            flags.contains(.control) ? "ctrl" : nil,
-            flags.contains(.option) ? "alt" : nil,
-            flags.contains(.shift) ? "shift" : nil,
-            flags.contains(.command) ? "cmd" : nil,
-            keyName(from: event)
-        ].compactMap { $0 }
-        let combo = parts.joined(separator: "+")
+        guard let key = HotkeyManager.recordedKey(for: event) else {
+            displayField.stringValue = "Use A–Z, the number row, or Space"
+            return
+        }
+        let flags = event.modifierFlags
+        let combo = Hotkey(cmd: flags.contains(.command), ctrl: flags.contains(.control),
+                           alt: flags.contains(.option), shift: flags.contains(.shift), key: key).description
         hotkeyString = combo
         onChange?(combo)
         isRecording = false
         recordButton.title = "Record"
-    }
-
-    private func keyName(from event: NSEvent) -> String {
-        if let chars = event.charactersIgnoringModifiers, !chars.isEmpty {
-            let scalar = chars.uppercased()
-            switch scalar {
-            case " ": return "space"
-            default: return scalar
-            }
-        }
-        return "key"
     }
 }
